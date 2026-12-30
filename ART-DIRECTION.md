@@ -1,0 +1,24 @@
+# APEX race hub
+
+The three widescreen scenes were created with built-in ImageGen and converted to WebP for the site. They illustrate the fan experience and do not depict a particular Grand Prix. The carousel uses a motion layer, canvas particles and an interactive synthesized engine tone. The motion button in the header saves a preference on this device.
+
+## Artwork and final prompts
+
+### public/assets/apex-speed.webp
+
+A cinematic, ultra-wide 2.4:1 panoramic photograph, high-impact motorsport campaign. A spectacular scarlet red and carbon black modern 2026 Formula 1 open wheel race car at night racing at high speed. Low front three-quarter view from a little ABOVE the front wing, very close to the action, looking at the nose and the side with the rear wing clearly visible, nose pointing diagonally toward viewer and to LEFT, tail toward right. Aggressive, luxurious immaculate red Ferrari-like glossy scarlet livery with small authentic looking technical white and yellow racing decals, a white number 7, detailed black multilayer front wing, thin red ring Pirelli slick tires, halo, racing helmet in cockpit. Entire car should be visible, sharp and massive filling the RIGHT 65% of the frame, with tip of its front wing reaching the 36% mark and the back of car near right edge. NO cropping of front wing or wheels. The left third MUST be negative space of near-black shadows. Glowing crimson long-exposure speed trails and narrow red LED light streaks flowing behind the car horizontally and diagonally, slightly curved, restrained fine orange sparks kicked up behind the car, smoky dark night racetrack background, deep black above. Motion-blurred textured wet black asphalt ground with subtle reflected red light and a strip of blurred red and white racing curb slicing at a diagonal along bottom right. Strong contrast, lots of dark black, rich neutral whites, vivid scarlet, one-of-a-kind professional photorealistic Formula One photography, dramatic rim lighting, sharp focus car body. Edge to edge photographic art only, absolutely NO typography, poster, layout, overlay, watermark, headline or interface.
+
+### public/assets/apex-visor.webp
+
+Very wide cinematic fine-art sports photograph, panoramic 2.4:1 image, nighttime Formula One race cockpit. Massive extreme closeup of the SIDE of a modern formula race driver's glossy graphic racing helmet, only helmet and tiny piece of red racing suit seen. Perfectly black opaque full closed visor with beautiful realistic lens reflections of a row of five red lights from a starting gantry and white stadium spotlights. Facing LEFT, designer vermilion red, white, and graphite black paint in crisp angular graphic stripes, carbon fiber weave, tiny technical decals, visor bolts, a few micro water droplets on visor, dark cockpit in shadows. Rich dark scarlet rim lighting. Foreground carbon fiber halo lower right. Helmet occupies the RIGHT 55% of this photograph and fills the frame vertically, cropped slightly on top and bottom. LEFT 45% black smoky gradient negative space for text added later. Premium and stunningly detailed, very moody and contrasty with blacks. No visible face, no other subjects, no typography, no headline, no interface, no watermark, no border.
+
+### public/assets/apex-pit.webp
+
+Cinematic ultra wide 2.4:1 panorama, authentic editorial sports action photograph for motorsport, dramatic high contrast. At a Formula 1 pit stop at night, a team of red suited pit engineers in glossy red helmets, black mirrored visors, black gloves expertly changing a huge black slick racing wheel on a beautiful scarlet and black modern open-wheel F1 car. In the center-right we see part of front wing, black carbon fibre suspension and the red nose with small tasteful racing decals, pneumatic wheel gun, yellow Pirelli ring on slick tyres, an incredible sense of speed, cinematic white overhead pit lights and some red light trails, slightly blurry movement, vivid red and deep black velvety shadows. Low perspective. Frame composition is asymmetrical: main action with wheel and crew clustered on RIGHT 60%, with the leftmost 40% of the frame completely in deep almost black shadow negative space. Photographic only, realistic glossy, sophisticated and intense. No overlay text, poster, logos over image, watermark, graphics or UI.
+
+## Site assets
+
+- Local Fontsource packages supply Anton, Manrope and Space Grotesk. License files are included alongside the fonts.
+- Driver thumbnails, white team marks and the Yas Marina track map are sourced from the Formula 1 media CDN. Verify usage rights before public redistribution. Driver codes serve as fallbacks where portraits are missing.
+- The frontend reads the existing backend for race data. The bundled 2026 season file comes from OpenF1 sessions, results, driver and championship records with the site's circuit profiles. It supplies the opening view while the server responds and a fallback when fresh data is unavailable.
+

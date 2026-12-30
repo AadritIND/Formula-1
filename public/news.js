@@ -96,7 +96,7 @@
       if (!items.length) {
         state.hidden = false;
         state.className = 'news-state is-error';
-        state.textContent = 'NO STORIES ON THE WIRE YET — THE TUNNEL IS STILL CONNECTING TO ITS SOURCES.';
+        state.textContent = 'No headlines yet. We’ll check again in 30 seconds.';
       } else {
         state.hidden = true;
       }
@@ -106,7 +106,7 @@
     if (updatedEl) {
       updatedEl.textContent = data.updatedAt
         ? `UPDATED ${clockLabel(data.updatedAt)} · ${items.length} STORIES · ${okSources}/${(data.sources || []).length} SOURCES LIVE`
-        : 'CONNECTING TO THE NEWS TUNNEL…';
+        : 'Refreshing headlines…';
     }
 
     if (!firstLoad && fresh.length) toast(`${fresh.length} new ${fresh.length === 1 ? 'story' : 'stories'} — feed updated.`);
@@ -129,7 +129,7 @@
       if (state && !grid.childElementCount) {
         state.hidden = false;
         state.className = 'news-state is-error';
-        state.textContent = `THE NEWS TUNNEL IS RECONNECTING — ${String(error.message || error).toUpperCase()}`;
+        state.textContent = 'News is unavailable right now. Please try Refresh.';
       } else if (grid.childElementCount) {
         toast('Feed check failed — keeping the last headlines.');
       }

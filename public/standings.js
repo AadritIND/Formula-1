@@ -1,4 +1,27 @@
-const {api,escapeHtml,openF1Standings,teamLogo,imageOrMark}=window.APEX;let board,tableType='drivers';
-function paint(){if(!board)return;const rows=tableType==='drivers'?board.drivers:board.teams;const max=rows[0]?.points||1;document.querySelector('#standingsTable').innerHTML=`<div class="data-panel"><div class="data-panel-head"><span>${tableType==='drivers'?'DRIVER CHAMPIONSHIP':'CONSTRUCTOR CHAMPIONSHIP'}</span><strong>2026 SEASON</strong></div><div class="table-scroll"><table class="apex-table"><thead><tr><th>POS</th><th>${tableType==='drivers'?'DRIVER':'TEAM'}</th>${tableType==='drivers'?'<th>TEAM</th>':''}<th>POINTS</th><th>GAP TO LEADER</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${String(r.position).padStart(2,'0')}</td><td class="standing-identity">${tableType==='drivers'?imageOrMark(r.headshotUrl,r.name,'standing-face',r.code||'F1'):imageOrMark(teamLogo(r.name),r.name,'standing-team-logo',(r.name||'F1').slice(0,2).toUpperCase())}<b>${escapeHtml(r.name)}</b>${r.code?` <span class="muted">${escapeHtml(r.code)}</span>`:''}</td>${tableType==='drivers'?`<td class="standing-team-cell">${imageOrMark(teamLogo(r.team),r.team,'standing-team-logo',(r.team||'F1').slice(0,2).toUpperCase())}${escapeHtml(r.team)}</td>`:''}<td><b>${r.points}</b></td><td><div class="standings-bar" style="max-width:130px"><span style="display:block;height:3px;width:${Math.round(r.points/max*100)}%;background:var(--red)"></span></div><span class="muted">${i===0?'LEADER':`−${max-r.points}`}</span></td></tr>`).join('')}</tbody></table></div></div>`;const l=board.drivers[0],next=board.drivers[1];document.querySelector('#leaderNote').textContent=next?`${l.name} leads with ${l.points} points, ${l.points-next.points} ahead of ${next.name}.`:`${l.name} leads the championship with ${l.points} points.`;document.querySelector('#standingsUpdated').textContent=`UPDATED ${board.updatedAt}`}
-api('/api/standings').then(async s=>{if(String(s.source||'').includes('Saved snapshot')){try{s=await openF1Standings()||s}catch{}}board=s;paint()}).catch(e=>document.querySelector('#standingsTable').textContent=e.message);
-document.querySelectorAll('[data-table]').forEach(b=>b.addEventListener('click',()=>{tableType=b.dataset.table;document.querySelectorAll('[data-table]').forEach(x=>x.classList.toggle('active',x===b));paint()}));
+(()=>{
+const {seasonFeed,paintStandings,escapeHtml:esc,teamLogo,imageOrMark}=window.APEX;
+const root=document.querySelector('#standingsTable');
+const podium=document.querySelector('#tablePodium');
+const buttons=document.querySelectorAll('[data-table]');
+let board,kind='drivers';
+function paint(){
+  buttons.forEach(b=>{b.classList.toggle('active',b.dataset.table===kind);b.setAttribute('aria-pressed',b.dataset.table===kind)});
+  if(!board)return;
+  const rows=board[kind]||[],drivers=kind==='drivers';
+  paintStandings(rows.slice(0,3),podium,kind);
+  if(!rows.length){root.textContent='Standings are unavailable right now.';return}
+  const max=Number(rows[0].points)||1;
+  root.innerHTML=`<div class="data-panel"><div class="table-scroll"><table class="apex-table"><thead>
+    <tr><th>Pos</th><th>${drivers?'Driver':'Constructor'}</th>${drivers?'<th>Team</th>':''}<th>Points</th><th>Gap to P1</th></tr></thead>
+    <tbody>${rows.map((d,i)=>`<tr style="--row:${Math.min(10,i)}"><td>${String(i+1).padStart(2,'0')}</td>
+      <td><div class="standing-identity">${drivers?imageOrMark(d.headshotUrl,d.name,'standing-face',d.code):imageOrMark(teamLogo(d.name),d.name,'standing-team-logo',d.name.slice(0,3))}
+      <b>${esc(d.name)}</b>${drivers?`<span class="muted">${esc(d.code)}</span>`:''}</div></td>
+      ${drivers?`<td class="standing-team-cell">${imageOrMark(teamLogo(d.team),d.team,'standing-team-logo',d.team?.slice(0,3))} ${esc(d.team)}</td>`:''}
+      <td><b>${Number(d.points)}</b></td><td><span class="bar"><i style="width:${Math.round(100*d.points/max)}%"></i></span> ${i?'−'+Number((max-d.points).toFixed(2)):'Leader'}</td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+  document.querySelector('#standingsUpdated').textContent=board.updatedAt?'Updated '+String(board.updatedAt).slice(0,10):'Latest championship';
+}
+buttons.forEach(b=>b.onclick=()=>{kind=b.dataset.table;paint()});
+function updateBoard(data){if(!data||data===board)return;board=data;paint()}
+seasonFeed('standings',updateBoard).then(updateBoard).catch(()=>root.textContent='Standings are unavailable right now.');
+})();

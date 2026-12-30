@@ -1,12 +1,84 @@
 (()=>{
 const pageName=document.body.dataset.page||'';
-const navItems=[['Home','/','home'],['Live','/live','live'],['Timing','/timing','timing'],['Standings','/standings','standings'],['Calendar','/calendar','calendar'],['News Garage','/news-garage','news'],['Fan zone','/fan-zone','fan-zone']];
-const headerRoot=document.querySelector('#siteHeader');
-if(headerRoot)headerRoot.innerHTML=`<div class="topline"><span><i class="pulse"></i> THE PADDOCK NEVER SLEEPS</span><span class="top-center">A FAN-POWERED MOTORSPORT JOURNAL</span><span>EST. 2026 <b>✳</b> BUILT FOR THE GRID</span></div><header class="nav"><a class="brand" href="/" aria-label="Apex home"><span class="brandmark"><svg viewBox="0 0 42 30"><path d="M2 24 15 4h8l-7 11h9l8-11h7L26 26h-8l5-8h-9l-5 8H2Z" fill="currentColor"/><path d="M3 28h25" stroke="currentColor" stroke-width="2"/></svg></span><span>APEX<span class="brand-dot">.</span><small>RACE CULTURE</small></span></a><button class="menu-toggle" aria-label="Open navigation">☰</button><nav class="navlinks">${navItems.map(([label,url,key])=>`<a class="${pageName===key?'active':''}" href="${url}">${label.toUpperCase()}</a>`).join('')}</nav><a class="nav-cta" href="/admin"><span class="live-dot"></span> RACE CONTROL <span>↗</span></a></header>`;
-const footerRoot=document.querySelector('#siteFooter');
-if(footerRoot)footerRoot.innerHTML=`<footer class="footer"><a class="brand" href="/"><span class="brandmark"><svg viewBox="0 0 42 30"><path d="M2 24 15 4h8l-7 11h9l8-11h7L26 26h-8l5-8h-9l-5 8H2Z" fill="currentColor"/><path d="M3 28h25" stroke="currentColor" stroke-width="2"/></svg></span><span>APEX<span class="brand-dot">.</span><small>RACE CULTURE</small></span></a><div class="footer-center">THE RACE IS NEVER JUST SUNDAY<span>AN INDEPENDENT FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span></div><div class="footer-links"><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/admin">ADMIN</a></div><a class="back-top" href="#top">↑</a><div class="copyright">© 2026 APEX RACE CULTURE. BUILT FOR THE LOVE OF THE SPORT.</div></footer>`;
-document.querySelector('.menu-toggle')?.addEventListener('click',()=>document.querySelector('.navlinks')?.classList.toggle('open'));
-document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.navlinks')?.classList.remove('open')));
+const navItems=[['Home','/','home'],['Live','/live','live'],['Timing','/timing','timing'],['Standings','/standings','standings'],['Calendar','/calendar','calendar'],['News','/news-garage','news']];
+const paths={
+  pad:'M7 6h10c2 0 3 2 4 6l1 5c.6 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.6 1-4-2l1-5q1-6 4-6Z M6 11h4m-2-2v4m7-1h.1m2.5-2h.1',
+  gauge:'M4 18a10 10 0 1 1 16 0H4Z M12 15l5-7M5 12h1m2-5 1 1m3-3v1m6 6h1',
+  arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',
+  out:'M5 19 19 5M6 5h13v13',close:'M5 5l14 14M5 19 19 5',menu:'M3 7h18M3 16h18',
+  date:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Zm2-3v6m10-6v6M3 11h18M7 15h1m4 0h1m3 0h1',
+  play:'M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z',
+  flag:'M4 21V4c5-5 11 4 16-1v11c-5 5-11-4-16 1m5-12v10m6-8v10M4 9c5-5 11 4 16-1',
+  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  chart:'M3 20h18M6 16v-6m6 6V4m6 12v-4',
+  light:'M13 2 4 14h7v8l9-12h-7Z',
+  wheel:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-5 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0Zm-5-5v10m5-5H7',
+  radio:'M9 9a4 4 0 0 0 0 6m6-6a4 4 0 0 1 0 6M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M12 12h.01',
+  mute:'M11 4 6 9H3v6h3l5 5V4Zm5 5 6 6m-6 0 6-6',
+  sound:'M11 4 6 9H3v6h3l5 5V4Zm4 5q3 3 0 6m3-9q6 6 0 12',
+  motion:'M2 6h13M2 12h7M2 18h4m5 0 8-12m-2 12 5-7.5',
+  pause:'M8 5v14m8-14v14'
+};
+function icon(name){
+  return `<svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||''}"/></svg>`;
+}
+const brand=`<a href="/" class="apex-logo" aria-label="Apex home"><svg viewBox="0 0 172 32" aria-hidden="true"><path fill="var(--red)" d="M0 29 19 3h9L9 29Zm14 0L33 3h10L24 29Z"/><path fill="currentColor" fill-rule="evenodd" d="m44 29 22-26h12l4 26H71l-.5-4H58l-3 4Zm19-10h7l-1-8ZM83 29l8-26h27q7 0 5 7l-2 6q-1 5-7 5H96l-2.5 8Zm15-15h13l1-4H99Zm23 15 8-26h24l-2 7h-14l-1 3h12l-2 6h-12l-1 3h14l-2 7Z" transform="translate(-3 0) scale(.92 1)"/><path fill="currentColor" d="M133 29l14-13-6-13h11l3 7 7-7h10l-13 13 6 13h-11l-3-7-7 7Z"/></svg></a>`;
+const header=document.querySelector('#siteHeader');
+header.innerHTML=`<header class="race-nav shell">${brand}
+  <nav class="routes" aria-label="Main navigation" id="routes">${navItems.map(([label,href,key])=>`<a href="${href}" ${pageName===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+  <div class="nav-actions"><button id="motion" class="round"></button>
+  <a class="fan-link" href="/fan-zone" ${pageName==='fan-zone'?'aria-current="page"':''}>${icon('pad')}Fan Zone</a>
+  <button type="button" class="open-routes round" aria-label="Menu" aria-controls="routes" aria-expanded="false">${icon('menu')}</button></div>
+</header><div class="scroll-progress"></div>`;
+document.querySelector('#siteFooter').innerHTML=`<footer class="pit-footer shell">
+ <div>${brand}<p>Independent fan project. Unaffiliated with Formula 1 or the FIA.</p></div>
+ <nav aria-label="More links"><a href="/news-garage">News Garage</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/admin">Admin</a></nav>
+ <a class="round" href="#top" aria-label="Back to top">${icon('up')}</a></footer>`;
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+const menuButton=header.querySelector('.open-routes');
+function menu(open){
+  header.classList.toggle('expanded',open);
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.innerHTML=icon(open?'close':'menu');
+}
+menuButton.onclick=()=>menu(!header.classList.contains('expanded'));
+document.addEventListener('click',e=>{if(header.classList.contains('expanded')&&(!e.composedPath().includes(header)||e.target.closest('a')))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('expanded')){menu(false);menuButton.focus()}});
+const motionButton=header.querySelector('#motion');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function setMotion(on){
+  document.documentElement.classList.toggle('still',!on);
+  motionButton.setAttribute('aria-pressed',String(on));
+  motionButton.title=on?'Reduce motion':'Enable motion';
+  motionButton.setAttribute('aria-label',motionButton.title);
+  motionButton.innerHTML=icon(on?'motion':'pause');
+  window.dispatchEvent(new Event('apex-motion'));
+}
+let motionPref;
+try{motionPref=localStorage.getItem('apex_motion')}catch{}
+setMotion(motionPref?motionPref==='on':!reduced.matches);
+motionButton.onclick=()=>{
+  const on=document.documentElement.classList.contains('still');
+  setMotion(on);
+  try{localStorage.setItem('apex_motion',on?'on':'off')}catch{}
+  toast(on?'Full motion enabled':'Motion reduced');
+};
+function followScroll(){
+  const top=Math.max(0,scrollY);
+  header.classList.toggle('moving',top>28);
+  header.style.setProperty('--read',Math.min(1,top/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
+}
+window.addEventListener('scroll',followScroll,{passive:true});
+followScroll();
+if('IntersectionObserver' in window){
+  const reveal=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){e.target.classList.add('arrived');reveal.unobserve(e.target)}
+  },{rootMargin:'0px 0px 45px'});
+  for(const section of document.querySelectorAll('.hub-part,.signup,.fan-section-head,.race-clock-grid,.calendar-tools,.page-title-row,.pit-crew-copy,.legal-copy h2')){
+    section.classList.add('reveal');
+    reveal.observe(section);
+  }
+}
 
 // Operator announcement strip: one small config read per page load, rendered
 // above the site chrome and dismissible for the rest of the session.
@@ -98,7 +170,7 @@ const driverFallbacks={
   ALB:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ALEALB01_Alexander_Albon/alealb01.png.transform/1col/image.png',
   SAI:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/C/CARSAI01_Carlos_Sainz/carsai01.png.transform/1col/image.png',
   LAW:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LIALAW01_Liam_Lawson/lialaw01.png.transform/1col/image.png',
-  LIN:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ARVLIN01_Arvid_Lindblad/arvlin01.png.transform/1col/image.png',
+  TSU:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/Y/YUKTSU01_Yuki_Tsunoda/yuktsu01.png.transform/1col/image.png',
   OCO:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/E/ESTOCO01_Esteban_Ocon/estoco01.png.transform/1col/image.png',
   BEA:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/O/OLIBEA01_Oliver_Bearman/olibea01.png.transform/1col/image.png',
   HUL:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/N/NICHUL01_Nico_Hulkenberg/nichul01.png.transform/1col/image.png',
@@ -107,6 +179,10 @@ const driverFallbacks={
   PER:'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/S/SERPER01_Sergio_Perez/serper01.png.transform/1col/image.png'
 };
 
+function utcOffset(offset){
+  const parts=String(offset||'').match(/^([+-]?)(\d{1,2}):(\d{2})/);
+  return parts?(parts[1]||'+')+parts[2].padStart(2,'0')+':'+parts[3]:'+00:00';
+}
 function teamLogo(team){
   const name=String(team||'').toLowerCase();
   const teams=[
@@ -126,7 +202,7 @@ function teamLogo(team){
   const match=teams.find(([key])=>name.includes(key));
   if(!match)return'';
   const slug=match[1];
-  return`https://media.formula1.com/image/upload/c_fit,w_220,h_100/q_auto,f_auto/v1740000001/common/f1/2026/${slug}/2026${slug}logowhite.webp`;
+  return '/assets/team-'+slug+'.webp';
 }
 
 function driverPhoto(driver){
@@ -135,7 +211,7 @@ function driverPhoto(driver){
 
 function imageOrMark(src,alt,className,mark=''){
   const safeMark=escapeHtml(mark||'F1'),fallback=driverFallbacks[mark]||'';
-  const chosenSrc=src||fallback;
+  const chosenSrc=mark==='LIN'?'':Object.hasOwn(driverFallbacks,mark)?'/assets/driver-'+mark+'.png':src||fallback;
   if(!chosenSrc)return`<span class="image-mark ${escapeHtml(className)} is-fallback"><i aria-hidden="true">${safeMark}</i></span>`;
   return`<span class="image-mark ${escapeHtml(className)}"><img src="${escapeHtml(chosenSrc)}" data-fallback="${escapeHtml(fallback)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><i aria-hidden="true">${safeMark}</i></span>`;
 }
@@ -158,12 +234,81 @@ window.addEventListener('error',function(e){
 function toast(message){const node=document.querySelector('#toast');if(!node)return;node.textContent=message;node.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>node.classList.remove('show'),3000)}
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]))}
 
-window.APEX={api,toast,escapeHtml,openF1Schedule,openF1Json,openF1Standings,openF1Timing,backendHealth,teamLogo,driverPhoto,imageOrMark,driverFallbacks};
+
+// Display the saved season immediately, then let a newer feed replace it.
+let seasonFile;
+function archive(){
+  return seasonFile??=api('/assets/season-2026.json');
+}
+const seasonFeeds={calendar:'/api/calendar',standings:'/api/standings',timing:'/api/timing'};
+function isUsable(key,info){
+  if(key==='calendar')return info?.races?.some(r=>r.sessions?.length&&Number.isFinite(Date.parse(r.startsAt)));
+  return Boolean(key==='timing'?info?.rows?.length:info?.drivers?.length);
+}
+async function seasonFeed(key,preview){
+  const local=archive().then(season=>key==='calendar'?season:season[key]).catch(()=>null);
+  const fresh=api(seasonFeeds[key],{signal:AbortSignal.timeout(16000)}).catch(()=>null);
+  const stored=await local;
+  if(stored&&typeof preview==='function')preview(stored);
+  const live=await fresh;
+  if(!stored)return live;
+  if(!isUsable(key,live)||/temporarily unavailable|^snapshot$|saved snapshot/i.test(live.source||''))return stored;
+  if(key==='calendar'){
+    if(Number(live.year)===stored.year){
+      const lookup=new Map(stored.races.map(row=>[row.meetingId,row]));
+      if(live.races.length<stored.races.length||live.races.every(r=>r.sessions?.length===1))return stored;
+      live.races=live.races.map(r=>{
+        const saved=lookup.get(r.meetingId);
+        if(!saved)return r;
+        return {...saved,...r,name:saved.name,circuit:saved.circuit,country:saved.country,
+          circuitDetailedImage:saved.circuitDetailedImage||r.circuitDetailedImage,
+          result:r.result?.podium?.length>=3?r.result:saved.result};
+      });
+    }
+    return live;
+  }
+  if(Date.parse(live.updatedAt)<Date.parse(stored.updatedAt))return stored;
+  if(key==='timing'&&stored.updatedAt===live.updatedAt){
+    live.session=stored.session;
+    for(const d of live.rows){
+      const profile=stored.rows.find(p=>p.code===d.code);
+      if(!profile)continue;
+      if(d.driver?.toLowerCase()===profile.driver.toLowerCase())d.driver=profile.driver;
+      if(!Number(d.position)&&d.gap==='—')d.gap=profile.gap;
+    }
+  }
+  if(key==='standings'&&live.drivers?.length){
+    for(const d of live.drivers){
+      const profile=stored.drivers.find(p=>p.code===d.code);
+      if(profile&&d.name?.toLowerCase()===profile.name.toLowerCase())d.name=profile.name;
+    }
+  }
+  return live;
+}
+function paintStandings(rows,root,kind='drivers'){
+  const teamMode=kind==='teams',max=rows[0]?.points||1;
+  const colors={mercedes:'00d7b6',ferrari:'ff3346',redbullracing:'4781d7',mclaren:'ff8e24',haasf1team:'c2c7ce',astonmartin:'20b494',williams:'3d91ff',audi:'eb4650',alpine:'fb88cf',racingbulls:'809aff'};
+  root.innerHTML=rows.map((d,i)=>{
+    const team=teamMode?d.name:d.team,shade=colors[String(team).toLowerCase().replace(/[^a-z]/g,'')];
+    const color=/^[0-9a-f]{6}$/i.test(d.teamColour)?d.teamColour:shade||'c1c2cb';
+    return `<article class="racer-tile glass" style="--team:#${color};--place:${i}">
+      <div class="racer-top"><span>P${String(i+1).padStart(2,'0')}</span>${imageOrMark(teamLogo(team),team,'tile-emblem',team?.slice(0,3)||'F1')}</div>
+      <div class="tile-id">${teamMode?'':imageOrMark(d.headshotUrl,d.name,'tile-face',d.code)}
+        <div><h3>${escapeHtml(d.name)}</h3><small>${escapeHtml(teamMode?'Constructors':team)}</small></div>
+      </div>
+      <div class="tile-score"><b>${Number(d.points)} <small>pts</small></b><span>${i===0?'P1':'−'+Number((max-d.points).toFixed(2))+' to P1'}</span></div>
+      <div class="tile-rail"><i style="width:${100*d.points/max}%"></i></div>
+    </article>`;
+  }).join('');
+}
+
+
+window.APEX={api,icon,utcOffset,archive,seasonFeed,paintStandings,toast,escapeHtml,openF1Schedule,openF1Json,openF1Standings,openF1Timing,backendHealth,teamLogo,driverPhoto,imageOrMark,driverFallbacks};
 // Expose the provider fallbacks globally too, so page scripts can call them directly.
 window.openF1Standings=openF1Standings;
 window.openF1Timing=openF1Timing;
 
-const pageScripts={home:'/home.js?v=6',live:'/live.js?v=20',timing:'/timing.js?v=5',standings:'/standings.js?v=6',calendar:'/calendar.js?v=14',news:'/news.js?v=2','fan-zone':'/fan-zone.js?v=3',admin:'/admin.js?v=15',privacy:'/privacy.js?v=5'};
+const pageScripts={home:'/home.js?v=32',live:'/live.js?v=32',timing:'/timing.js?v=32',standings:'/standings.js?v=32',calendar:'/calendar.js?v=32',news:'/news.js?v=32','fan-zone':'/fan-zone.js?v=32',admin:'/admin.js?v=32',privacy:'/privacy.js?v=32'};
 if(pageScripts[pageName]){
   const pageScript=document.createElement('script');
   pageScript.src=pageScripts[pageName];

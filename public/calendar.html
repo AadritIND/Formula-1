@@ -1,26 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0c">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090b">
   <title>Race Calendar — APEX</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=22"><link rel="stylesheet" href="/calendar.css?v=12">
-</head>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/styles.css?v=32"><link rel="stylesheet" href="/calendar.css?v=12">
+<link rel="stylesheet" href="/apex.css?v=33"></head>
 <body data-page="calendar">
   <div id="top"></div><div id="siteHeader"></div>
   <main>
     <section class="page-hero calendar-hero" data-mark="2026">
-      <div class="kicker">THE WORLD’S FASTEST TRAVELLING SHOW · SEASON CALENDAR</div>
-      <h1>THE LONG<br>WAY <em>AROUND.</em></h1>
-      <p>Every stop, every session, every local start time. Pick a weekend and follow the season around the world.</p>
+      <div class="kicker">Formula 1 season</div><h1>Race <em>calendar</em></h1><p>Pick a weekend for track maps, session times and podiums.</p>
     </section>
     <section class="page-body calendar-body">
-      <div class="calendar-heading">
-        <div><span class="calendar-overline">THE SEASON, IN MOTION</span><h2>WHAT’S <em>NEXT</em></h2></div>
-        
-      </div>
-
       <section class="calendar-focus" id="calendarFocus" aria-live="polite">
         <div class="focus-orbit"></div>
         <div class="focus-copy">
@@ -31,7 +23,7 @@
           <div class="focus-session-line"><span id="focusSession">NEXT SESSION · —</span><b id="focusStart">—</b></div>
         </div>
         <div class="focus-countdown-wrap"><div class="focus-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span class="focus-countdown-label" id="focusCountdownLabel">COUNTDOWN TO SESSION</span><div class="focus-countdown" id="focusCountdown"><b>--</b><b>--</b><b>--</b><b>--</b></div><div class="focus-countdown-units"><span>DAYS</span><span>HRS</span><span>MIN</span><span>SEC</span></div><a href="/live" class="focus-link">RACE CONTROL <span>↗</span></a></div>
-        <svg class="focus-track" viewBox="0 0 420 250" aria-hidden="true"><path d="M54 157 C31 132 53 92 92 85 L147 77 C183 72 197 48 230 50 L303 54 C346 57 373 80 361 108 C351 132 318 134 296 123 L275 112 C249 98 231 106 218 127 L195 164 C179 188 144 195 117 183 L81 169 C68 165 59 163 54 157Z"/><path d="M55 157 C80 151 99 144 121 136 C146 126 161 108 177 92"/></svg>
+        
       </section>
 
       <div class="calendar-stats" aria-label="Season summary"><div><b id="weekendCount">--</b><span>GRAND PRIX WEEKENDS</span></div><div><b id="sessionCount">--</b><span>SESSIONS ON THE BOARD</span></div><div><b id="completeCount">--</b><span>WEEKENDS COMPLETED</span></div><div class="calendar-updated"><span>SEASON PROGRESS</span><b id="seasonProgress">-- / --</b><small id="calendarUpdated">ROUNDS COMPLETED</small></div></div>
@@ -100,5 +92,5 @@
       <p class="circuit-data-note" id="circuitDataNote">Official circuit artwork displays published track layout, turn sequence, timing sectors, speed traps, and 2026 Overtake Mode zones. Telemetry is verified against the 2026 FIA World Championship calendar.</p>
     </div>
   </dialog>
-  <div id="siteFooter"></div><div class="toast" id="toast"></div><script src="/site.js?v=21"></script>
+  <div id="siteFooter"></div><div class="toast" id="toast"></div><script src="/site.js?v=32"></script>
 </body></html>

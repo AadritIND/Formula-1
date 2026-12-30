@@ -17,115 +17,12 @@ function viewerCountry(){
 function viewerDate(iso,options={}){return new Intl.DateTimeFormat(undefined,{timeZone:viewerTimezone,...options}).format(new Date(iso))}
 const viewerLabel=viewerCountry()+' · '+viewerTimezone;
 
-function groupSessions(sessions){
-  const groups=new Map();
-  for(const s of sessions){
-    const malaysia=s.location==='Kuala Lumpur'&&/bahrain/i.test(`${s.country||''} ${s.event||''}`);
-    if(!groups.has(s.meetingId))groups.set(s.meetingId,{
-      meetingId:s.meetingId,
-      round:s.round||null,
-      name:malaysia?'Bahrain Grand Prix in Malaysia':s.event,
-      location:s.location,
-      circuit:malaysia?'Sepang':s.circuit,
-      circuitKey:s.circuitKey,
-      country:malaysia?'Malaysia':s.country,
-      offset:s.offset,
-      startsAt:s.startsAt,
-      endsAt:s.endsAt,
-      sessions:[]
-    });
-    const g=groups.get(s.meetingId);
-    if(Date.parse(s.startsAt)<Date.parse(g.startsAt))g.startsAt=s.startsAt;
-    if(Date.parse(s.endsAt)>Date.parse(g.endsAt))g.endsAt=s.endsAt;
-    g.sessions.push(s);
-  }
-  return [...groups.values()].sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
-}
 
-const verified2026Results=[
-  ['Melbourne',[['George Russell','RUS','Mercedes'],['Kimi Antonelli','ANT','Mercedes'],['Charles Leclerc','LEC','Ferrari']],58],
-  ['Shanghai',[['Kimi Antonelli','ANT','Mercedes'],['George Russell','RUS','Mercedes'],['Lewis Hamilton','HAM','Ferrari']],56],
-  ['Suzuka',[['Kimi Antonelli','ANT','Mercedes'],['Oscar Piastri','PIA','McLaren'],['Charles Leclerc','LEC','Ferrari']],53],
-  ['Miami',[['Kimi Antonelli','ANT','Mercedes'],['Lando Norris','NOR','McLaren'],['Oscar Piastri','PIA','McLaren']],57],
-  ['Canada',[['Kimi Antonelli','ANT','Mercedes'],['Lewis Hamilton','HAM','Ferrari'],['Max Verstappen','VER','Red Bull Racing']],68],
-  ['Monaco',[['Kimi Antonelli','ANT','Mercedes'],['Lewis Hamilton','HAM','Ferrari'],['Isack Hadjar','HAD','Red Bull Racing']],78],
-  ['Barcelona',[['Lewis Hamilton','HAM','Ferrari'],['George Russell','RUS','Mercedes'],['Lando Norris','NOR','McLaren']],66],
-  ['Spielberg',[['George Russell','RUS','Mercedes'],['Max Verstappen','VER','Red Bull Racing'],['Kimi Antonelli','ANT','Mercedes']],71],
-  ['Silverstone',[['Charles Leclerc','LEC','Ferrari'],['George Russell','RUS','Mercedes'],['Lewis Hamilton','HAM','Ferrari']],52],
-  ['Spa-Francorchamps',[['Kimi Antonelli','ANT','Mercedes'],['Charles Leclerc','LEC','Ferrari'],['Max Verstappen','VER','Red Bull Racing']],44],
-  ['Hungary',[['Lando Norris','NOR','McLaren'],['Max Verstappen','VER','Red Bull Racing'],['Kimi Antonelli','ANT','Mercedes']],70],
-  ['Zandvoort',[['Lando Norris','NOR','McLaren'],['Kimi Antonelli','ANT','Mercedes'],['George Russell','RUS','Mercedes']],72],
-  ['Monza',[['Kimi Antonelli','ANT','Mercedes'],['George Russell','RUS','Mercedes'],['Max Verstappen','VER','Red Bull Racing']],53],
-  ['Madrid',[['Kimi Antonelli','ANT','Mercedes'],['Max Verstappen','VER','Red Bull Racing'],['Lando Norris','NOR','McLaren']],57],
-  ['Baku',[['George Russell','RUS','Mercedes'],['Max Verstappen','VER','Red Bull Racing'],['Isack Hadjar','HAD','Red Bull Racing']],51],
-  ['Bahrain Grand Prix in Malaysia',[['Max Verstappen','VER','Red Bull Racing'],['Kimi Antonelli','ANT','Mercedes'],['Lewis Hamilton','HAM','Ferrari']],55],
-  ['Singapore',[['Max Verstappen','VER','Red Bull Racing'],['Charles Leclerc','LEC','Ferrari'],['Kimi Antonelli','ANT','Mercedes']],62]
-];
-
-function applyWinnerFallback(){
-  for(const race of races){
-    if(raceStatus(race).key!=='complete'||race.result?.podium?.length>=3)continue;
-    const eventIdentity=`${race.name} ${race.location} ${race.country} ${race.circuit}`.toLowerCase();
-    const known=verified2026Results.find(([venue])=>eventIdentity.includes(venue.toLowerCase())||(venue==='Bahrain Grand Prix in Malaysia'&&/kuala lumpur|sepang|malaysia/i.test(eventIdentity)));
-    if(!known)continue;
-    const[,rows,laps]=known,podium=rows.map(([name,code,team],i)=>({
-      position:i+1,
-      name,
-      code,
-      team,
-      teamColour:'',
-      headshotUrl:driverFallbacks[code]||''
-    }));
-    race.result={source:'F1 official results',winner:podium[0],podium,laps};
-  }
-}
-
-function isGrandPrixRace(s){return s.type==='Race'&&String(s.name||'').trim().toLowerCase()==='race'}
-
-async function attachWeekendResults(races,onResult=()=>{}){
-  for(const race of races){
-    const session=(race.sessions||[]).find(s=>isGrandPrixRace(s)&&Date.parse(s.endsAt)<Date.now());
-    if(!session||(race.result?.source==='OpenF1'&&race.result.podium?.length>=3))continue;
-    try{
-      const [resultResponse,driverResponse]=await Promise.all([
-        fetch(`https://api.openf1.org/v1/session_result?session_key=${encodeURIComponent(session.id)}&position%3C=3`,{headers:{Accept:'application/json'}}),
-        fetch(`https://api.openf1.org/v1/drivers?session_key=${encodeURIComponent(session.id)}`,{headers:{Accept:'application/json'}})
-      ]);
-      if(resultResponse.ok&&driverResponse.ok){
-        const [results,drivers]=await Promise.all([resultResponse.json(),driverResponse.json()]),byNo=new Map(drivers.map(d=>[d.driver_number,d]));
-        const podium=results.filter(x=>Number.isFinite(x.position)).sort((a,b)=>a.position-b.position).slice(0,3).map(x=>{
-          const d=byNo.get(x.driver_number)||{};
-          const code=d.name_acronym||String(x.driver_number);
-          return{
-            position:x.position,
-            code,
-            name:d.full_name||`Driver ${x.driver_number}`,
-            team:d.team_name||'—',
-            teamColour:d.team_colour||'',
-            headshotUrl:d.headshot_url||driverFallbacks[code]||''
-          };
-        });
-        if(podium.length){
-          race.result={source:'OpenF1',winner:podium[0],podium,classified:results.length,laps:results.find(x=>x.position===1)?.number_of_laps||null};
-          onResult();
-        }
-      }
-    }catch{}
-    await new Promise(resolve=>setTimeout(resolve,150));
-  }
-}
-
-async function loadCalendar(){
-  let data=await api('/api/calendar');
-  if(data.source!=='OpenF1 & APEX Circuit Core'&&(!data.races||!data.races[0]?.circuitDetailedImage)){
-    try{
-      const schedule=await openF1Schedule();
-      data={source:'OpenF1',year:schedule.year,updatedAt:schedule.updatedAt,races:groupSessions(schedule.sessions)};
-    }catch{}
-  }
+async function loadCalendar(preview){
+  const data=await window.APEX.seasonFeed('calendar',preview);
+  if(!data?.races?.length)throw new Error('Could not load the race calendar.');
   return data;
 }
-
 function raceStatus(r,now=Date.now()){
   const active=(r.sessions||[]).find(s=>Date.parse(s.startsAt)<=now&&Date.parse(s.endsAt)>=now);
   if(active)return{label:'IN SESSION',key:'active',session:active};
@@ -502,28 +399,48 @@ circuitDialog.addEventListener('click',event=>{if(event.target===circuitDialog)c
 circuitDialog.addEventListener('close',()=>document.body.classList.remove('dialog-open'));
 
 function paintFocus(){
-  const now=Date.now(),race=races.find(r=>Date.parse(r.endsAt)>=now)||null;
+  const now=Date.now(),race=races.find(r=>Date.parse(r.endsAt)>now)||null;
   if(!race){
-    document.querySelector('#focusName').textContent='The season is complete';
-    document.querySelector('#focusLocation').textContent='NO UPCOMING GRAND PRIX';
-    document.querySelector('#focusCircuit').textContent='The next season schedule will appear here when it is published.';
-    document.querySelector('#focusSession').textContent='NEXT SESSION · —';
+    const latest=races.at(-1);
+    document.querySelector('.focus-kicker').textContent='Season completed';
+    document.querySelector('#focusRound').textContent=races.length+' rounds';
+    document.querySelector('#focusLocation').textContent='Final round';
+    document.querySelector('#focusName').textContent=latest.name;
+    document.querySelector('#focusCircuit').textContent=latest.circuit||latest.location;
+    document.querySelector('#focusSession').textContent=latest.result?.winner?'Race winner':'Race date';
+    document.querySelector('#focusStart').textContent=latest.result?.winner?.name||circuitDays(latest);
+    document.querySelector('.focus-countdown-wrap').hidden=true;
+    document.querySelector('.calendar-next-title').hidden=true;
+    document.querySelector('.track-fact-grid').hidden=true;
+    if(!document.querySelector('.focus-finale')&&latest.circuitDetailedImage){
+      const art=document.createElement('button');
+      art.className='focus-finale';
+      art.setAttribute('aria-label','View final round circuit');
+      art.innerHTML='<img src="'+escapeHtml(latest.circuitDetailedImage)+'" alt="'+escapeHtml(latest.circuit)+'">';
+      art.onclick=()=>openWeekend(races.length-1);
+      document.querySelector('#calendarFocus').append(art);
+    }
     nextSession=null;
     return;
+  }
+  if(document.querySelector('.focus-finale')){
+    document.querySelector('.focus-finale').remove();
+    document.querySelector('.focus-kicker').textContent='Race weekend';
+    for(const node of document.querySelectorAll('.focus-countdown-wrap,.calendar-next-title,.track-fact-grid'))node.hidden=false;
   }
   const status=raceStatus(race,now);
   nextSession=status.session||null;
   document.querySelector('#focusRound').textContent=`ROUND ${String(races.indexOf(race)+1).padStart(2,'0')}`;
   document.querySelector('#focusLocation').textContent=[race.location,race.country].filter(Boolean).join(' · ').toUpperCase();
   document.querySelector('#focusName').textContent=race.name;
-  document.querySelector('#focusCircuit').textContent=`${race.circuit||'Circuit TBC'} · GP local: ${race.country} UTC${(race.offset||'00:00:00').slice(0,6)} · Your local: ${viewerCountry()} (${viewerTimezone})`;
+  document.querySelector('#focusCircuit').textContent=`${race.circuit||'Circuit TBC'} · GP local: ${race.country} UTC${window.APEX.utcOffset(race.offset)} · Your local: ${viewerCountry()} (${viewerTimezone})`;
   document.querySelector('#focusSession').textContent=`${status.key==='active'?'NOW ON TRACK':'NEXT SESSION'} · ${status.session?.name||'—'}`;
   document.querySelector('#focusStart').textContent=status.session?`${localDate(status.session.startsAt,status.session.offset,{weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})} GP · ${viewerDate(status.session.startsAt,{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} YOU (${viewerCountry()})`:'SESSION COMPLETE';
   document.querySelector('#focusCountdownLabel').textContent=status.key==='active'?'SESSION ENDS IN':'COUNTDOWN TO SESSION';
   document.querySelector('#nextRaceLabel').textContent=race.name.toUpperCase();
   document.querySelector('#nextCircuit').textContent=race.circuit||'TBC';
   document.querySelector('#nextRaceDate').textContent=localDate(race.startsAt,race.offset,{weekday:'short',day:'2-digit',month:'short'});
-  document.querySelector('#nextRaceOffset').textContent=`UTC${(race.offset||'00:00:00').slice(0,6)}`;
+  document.querySelector('#nextRaceOffset').textContent=`UTC${window.APEX.utcOffset(race.offset)}`;
   document.querySelector('#nextRaceSessions').textContent=(race.sessions||[]).length||'—';
 }
 
@@ -617,7 +534,7 @@ function renderCards(){
         ${podiumMarkup}
         <div class="weekend-circuit">
           <span>${escapeHtml(race.circuit||'Circuit TBC')}</span>
-          <b>UTC${escapeHtml((race.offset||'00:00:00').slice(0,6))}</b>
+          <b>UTC${escapeHtml(window.APEX.utcOffset(race.offset))}</b>
         </div>
         <div class="weekend-sessions">${sessionMarkup||'<div class="session-none">No sessions match this filter.</div>'}</div>
         <div class="weekend-card-foot">
@@ -636,10 +553,11 @@ function renderCards(){
 
 function applyFilters(){renderCards()}
 
-async function start(){
-  try{
-    const data=await loadCalendar();
-    races=data.races||[];
+let renderedCalendar;
+function showCalendar(data){
+    if(data===renderedCalendar)return;
+    renderedCalendar=data;
+    races=(data.races||[]).filter(r=>r.sessions?.length);
     if(!races.length){
       grid.innerHTML='<div class="calendar-empty">No race-weekend schedule is available right now.</div>';
       return;
@@ -652,13 +570,19 @@ async function start(){
     document.querySelector('#sessionCount').textContent=String(races.reduce((n,r)=>n+(r.sessions||[]).length,0)).padStart(2,'0');
     document.querySelector('#completeCount').textContent=String(races.filter(r=>raceStatus(r).key==='complete').length).padStart(2,'0');
     document.querySelector('#seasonProgress').textContent=`${races.filter(r=>raceStatus(r).key==='complete').length} / ${races.length}`;
+    const country=countryFilter.value;
     fillCountryFilter();
-    applyWinnerFallback();
+    if([...countryFilter.options].some(o=>o.value===country))countryFilter.value=country;
+
     paintFocus();
     renderCards();
     updateCountdown();
-    attachWeekendResults(races,renderCards);
-    setInterval(()=>{paintFocus();updateCountdown()},1000);
+
+}
+async function start(){
+  try{
+    showCalendar(await loadCalendar(showCalendar));
+    if(nextSession)setInterval(()=>{if(nextSession){paintFocus();updateCountdown()}},1000);
     setInterval(()=>{if(!search.matches(':focus')&&!countryFilter.matches(':focus')&&!sessionFilter.matches(':focus'))renderCards()},60000);
   }catch(e){
     grid.innerHTML=`<div class="calendar-empty">${escapeHtml(e.message)}</div>`;
